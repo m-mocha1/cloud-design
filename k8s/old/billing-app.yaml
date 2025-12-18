@@ -1,0 +1,46 @@
+# =========================
+# Billing App (Deployment + Service)
+# =========================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: billing-app
+  namespace: cloud-design
+  labels:
+    app: billing-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: billing-app
+  template:
+    metadata:
+      labels:
+        app: billing-app
+    spec:
+      containers:
+        - name: billing-app
+          image: admary/billing-app:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: RABBITMQ_URL
+              value: "amqp://guest:guest@rabbitmq:5672"
+            - name: DB_NAME
+              value: "billing_db"
+          envFrom:
+            - secretRef:
+                name: db-connection
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: billing-app
+  namespace: cloud-design
+spec:
+  selector:
+    app: billing-app
+  ports:
+    - port: 8080
+      targetPort: 8080
+  type: ClusterIP

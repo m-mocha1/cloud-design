@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: billing-db
+  namespace: cloud-design
+spec:
+  type: ExternalName
+  externalName: cloud-design-billing-postgres.cb0uq2yoafpv.eu-west-1.rds.amazonaws.com

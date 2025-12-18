@@ -1,0 +1,46 @@
+# =========================
+# Inventory App (Deployment + Service)
+# =========================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inventory-app
+  namespace: cloud-design
+  labels:
+    app: inventory-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: inventory-app
+  template:
+    metadata:
+      labels:
+        app: inventory-app
+    spec:
+      containers:
+        - name: inventory-app
+          image: admary/inventory-app:v16
+          ports:
+            - containerPort: 8080
+          env:
+            - name: RABBITMQ_URL
+              value: "amqp://guest:guest@rabbitmq:5672"
+            - name: DB_NAME
+              value: "inventory_db"
+          envFrom:
+            - secretRef:
+                name: db-connection
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: inventory-app
+  namespace: cloud-design
+spec:
+  selector:
+    app: inventory-app
+  ports:
+    - port: 8080
+      targetPort: 8080
+  type: ClusterIP
